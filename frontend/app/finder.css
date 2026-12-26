@@ -1,0 +1,321 @@
+.modal.wide {
+  width: min(640px, 100% - 24px);
+  background: var(--paper);
+}
+.finder-nav,
+.finder-nav button,
+.finder-field,
+.finder-filters,
+.finder-row,
+.finder-row > button:first-child,
+.compare-footer,
+.compare-footer b,
+.dish-table td button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.finder-nav {
+  border-bottom: 1px solid var(--rule);
+  gap: 23px;
+  margin-bottom: 13px;
+}
+.finder-nav button {
+  font-weight: 700;
+  color: var(--sub);
+  border-bottom: 2px solid transparent;
+  padding-bottom: 10px;
+}
+.finder-nav button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.finder-field {
+  background: white;
+  border: 1px solid var(--rule);
+  padding: 12px 16px;
+  border-radius: 26px;
+  margin-block: 14px 11px;
+}
+.finder-field:focus-within {
+  border-color: var(--accent);
+}
+.finder-field input {
+  outline: 0;
+  flex: 1;
+  min-width: 0;
+}
+.finder-filters {
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.finder-filters .pill {
+  font-size: 12px;
+  padding: 7px 10px;
+}
+.finder-results {
+  height: min(39dvh, 380px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.finder-results p {
+  text-align: center;
+  padding: 34px 8px;
+  color: var(--sub);
+}
+.finder-row {
+  gap: 10px;
+  border-bottom: 1px solid var(--rule);
+  padding-right: 4px;
+}
+.finder-row > button:first-child {
+  flex: 1;
+  min-width: 0;
+  padding-block: 12px;
+  gap: 14px;
+}
+.finder-row > button:first-child:hover strong {
+  text-decoration: underline;
+}
+.finder-row .photo {
+  width: 76px;
+  height: 66px;
+  border-radius: 12px;
+}
+.finder-row strong {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.3;
+}
+.finder-row .diet-dot {
+  transform: translateY(2px);
+}
+.finder-row .sub {
+  font-size: 12px;
+  margin-top: 2px;
+}
+.compare-footer {
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 13px;
+  width: 100%;
+  padding: 15px 0 0;
+  border-top: 1px solid var(--rule);
+}
+.compare-footer b {
+  margin-left: auto;
+  color: var(--accent);
+}
+.menu-actions {
+  display: grid;
+  gap: 8px;
+}
+button.save-dish {
+  background: #fffef9;
+  color: var(--pine);
+  border: 1px solid var(--rule);
+  flex-shrink: 0;
+}
+button.save-dish[aria-pressed="true"] {
+  background: var(--lime);
+  color: var(--pine);
+  border-color: transparent;
+}
+.save-dish:hover {
+  box-shadow: 0 0 0 3px #b9cf886e;
+}
+.food-card .save-dish {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  border: none;
+  width: 31px;
+  height: 31px;
+  box-shadow: 0 1px 4px #1f301923;
+}
+.food-card .save-dish:hover {
+  background: var(--lime);
+}
+.table-wrap {
+  overflow: auto;
+  max-height: max(220px, min(58dvh, 100dvh - 316px));
+  overscroll-behavior: contain;
+  margin-block: 13px;
+}
+.dish-table {
+  width: 100%;
+  font-size: 13px;
+  table-layout: fixed;
+}
+.dish-table tr {
+  border-bottom: 1px solid var(--rule);
+}
+.dish-table td,
+.dish-table th {
+  padding: 7px 5px;
+  vertical-align: middle;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.dish-table th:first-child,
+.dish-table td:first-child {
+  width: 95px;
+  font-size: 12px;
+}
+.dish-table thead th {
+  vertical-align: top;
+}
+.dish-table thead th > div {
+  position: relative;
+}
+.dish-table .photo {
+  height: 78px;
+  border-radius: 10px;
+  margin-bottom: 7px;
+}
+.dish-table thead th button {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  padding: 6px;
+  background: white;
+  border-radius: 50%;
+}
+.dish-table small {
+  display: block;
+  color: var(--sub);
+  font-size: 11px;
+  font-weight: 550;
+  margin-block: 3px;
+}
+.dish-table td button:not(.link) {
+  justify-content: center;
+  padding: 8px 11px;
+  background: var(--accent);
+  font-weight: 700;
+  color: white;
+  border-radius: 22px;
+}
+.dish-table .best {
+  font-weight: 800;
+  color: var(--pine);
+  background: var(--lime);
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--lime);
+}
+.finder-empty {
+  display: grid;
+  justify-items: center;
+  gap: 13px;
+  text-align: center;
+  padding: 32px 0 15px;
+}
+.finder-empty p {
+  color: var(--sub);
+  max-width: 350px;
+}
+.finder-empty > svg {
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .food-card .save-dish {
+    top: 8px;
+    right: 6px;
+  }
+  .modal.wide {
+    padding-inline: 14px;
+  }
+  .finder-nav {
+    gap: 14px;
+    font-size: 13px;
+  }
+  .finder-field {
+    font-size: 13px;
+  }
+  .finder-row,
+  .finder-row > button:first-child {
+    gap: 7px;
+    font-size: 12px;
+  }
+  .finder-row .photo {
+    width: 46px;
+    height: 60px;
+  }
+  .finder-row strong {
+    display: block;
+  }
+  .finder-row .diet-dot {
+    margin-right: 4px;
+    transform: translateY(-1px);
+  }
+  .finder-row .sub,
+  .finder-row .facts,
+  .compare-footer,
+  .finder .sub {
+    font-size: 11px;
+  }
+  .finder-row .facts {
+    gap: 4px;
+  }
+  .finder-filters {
+    gap: 6px;
+  }
+  .finder-filters .pill {
+    font-size: 11px;
+  }
+  .dish-table th:first-child,
+  .dish-table td:first-child {
+    width: 19%;
+    font-size: 10px;
+  }
+  .dish-table {
+    font-size: 11px;
+  }
+  .dish-table td,
+  .dish-table th {
+    padding: 7px 3px;
+  }
+  .dish-table small {
+    font-size: 10px;
+  }
+  .dish-table .photo {
+    height: 60px;
+  }
+  .dish-table td button:not(.link) {
+    padding: 8px;
+    gap: 2px;
+  }
+  .dish-table .link {
+    display: block;
+    font-size: 11px;
+  }
+}
+
+.dish-tradeoff {
+  padding: 10px 13px;
+  margin-top: 13px;
+  background: #e8f2d7;
+  color: var(--pine);
+  font-size: 13px;
+  border-radius: 10px;
+}
+@media (max-width: 600px) {
+  .dish-tradeoff {
+    font-size: 12px;
+  }
+  .dish-table thead {
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    z-index: 1;
+  }
+  .table-wrap {
+    max-height: none;
+    overflow: visible;
+  }
+  .modal.wide:has(.dish-table) {
+    scrollbar-width: thin;
+  }
+}

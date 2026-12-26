@@ -1,0 +1,26 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "provider": "local",
+  "passed": 18,
+  "seconds": 304.73,
+  "checks": [
+    "Health, seed count and unauthenticated MCP rejection",
+    "Fresh profile tokens, required tool names and input/output schemas",
+    "Combined vegetarian, peanut, spice, price, rating, location and ETA filters",
+    "Menu and direct dish IDs enforce saved diet and peanut alias",
+    "Closed restaurant, client price and invalid quantity rejected",
+    "Eight injected descriptions excluded from menu and search responses",
+    "Profile budget, hard request cap, swap constraints and transactional rollback",
+    "Owner isolation and absent, fabricated or foreign approvals",
+    "Same-price remove and re-add invalidates the old preview",
+    "Simulated payment consent, successful checkout, empty cart and replay rejection",
+    "Order tracking and cancellation restricted to owner",
+    "First owner SSE event, cancellation and duplicate cancellation rejection",
+    "₹2,401 requires a second acknowledgment",
+    "Distinct group meals, exact shares, request binding and stale selections",
+    "Limited assistant discovery, shared cart, write denial and revocation",
+    "Jain classification enforced beyond vegetarian status",
+    "Eggetarian profile permits egg and rejects chicken",
+    "Expired confirmation rejected after five minutes"
+  ]
+}

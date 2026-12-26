@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Twiggy Genie · Walkthrough practice</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+      color: #29241f;
+      background: #faf7f2;
+      --accent: #bd3800;
+      --line: #e7dfd5;
+    }
+    body {
+      margin: 0;
+    }
+    main {
+      width: min(870px, 92vw);
+      margin: auto;
+      padding: clamp(18px, 5vh, 60px) 0;
+    }
+    header,
+    footer,
+    .rail {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header strong {
+      font-size: 1.4rem;
+      letter-spacing: -1px;
+    }
+    em {
+      color: var(--accent);
+      font-style: normal;
+    }
+    button,
+    a {
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button {
+      background: white;
+      color: inherit;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+    }
+    a {
+      color: var(--accent);
+      overflow-wrap: anywhere;
+    }
+    button:focus-visible,
+    a:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #026a76;
+      outline-offset: 3px;
+    }
+    button:hover {
+      box-shadow: 0 3px 12px #3c281512;
+      border-color: var(--accent);
+    }
+    .primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    #clock {
+      font:
+        700 1.4rem ui-monospace,
+        monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    #steps {
+      display: flex;
+      gap: 6px;
+      margin: 24px 0 12px;
+    }
+    #steps button {
+      flex: 1;
+      padding: 7px 0;
+      min-width: 0;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    #steps .again {
+      background: #ffebc9;
+    }
+    #steps .know {
+      background: #d9eee0;
+    }
+    #steps [aria-current="step"] {
+      background: #2b251f;
+      color: white;
+    }
+    section {
+      padding: clamp(18px, 4vw, 44px);
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 12px 42px #442e1307;
+    }
+    h1 {
+      font-size: clamp(1.45rem, 4.2vw, 2.2rem);
+      line-height: 1.17;
+      letter-spacing: -0.034em;
+      margin: 18px 0;
+    }
+    p {
+      margin: 0.85em 0;
+    }
+    small,
+    .hint {
+      color: #665c53;
+      font-size: 0.9rem;
+    }
+    .tag {
+      font-size: 0.82rem;
+      font-weight: 750;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    details {
+      background: #fbf9f6;
+      padding: 16px 20px;
+      border-radius: 13px;
+      margin: 25px 0 20px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+    footer {
+      margin-top: 18px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 520px) {
+      #steps {
+        gap: 3px;
+      }
+      header strong {
+        font-size: 1.13rem;
+      }
+      button {
+        padding: 9px 11px;
+      }
+      .rail {
+        gap: 7px;
+      }
+      footer {
+        justify-content: start;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong>Twiggy <em>Genie</em></strong>
+      <div class="rail">
+        <output id="clock" aria-label="Time remaining" aria-live="off"
+          >20:00</output
+        ><button id="timer">Start timer</button>
+      </div>
+    </header>
+    <nav id="steps" aria-label="Practice questions"></nav>
+    <section id="card">
+      <div class="rail">
+        <span class="tag" id="topic"></span><small id="pace"></small>
+      </div>
+      <h1 tabindex="-1" id="question"></h1>
+      <p id="task"></p>
+      <details id="answer">
+        <summary>Check your explanation</summary>
+        <p id="key"></p>
+        <b>Follow-up</b>
+        <p id="follow"></p>
+        <div id="sources"></div>
+      </details>
+      <div class="rail">
+        <span class="hint">Explain it aloud before checking.</span>
+        <div class="rail">
+          <button id="again">Review later</button
+          ><button class="primary" id="know">I can explain it</button>
+        </div>
+      </div>
+    </section>
+    <section id="end" hidden>
+      <div class="tag">Self-assessment</div>
+      <h1 tabindex="-1" id="result"></h1>
+      <p id="notes"></p>
+      <button id="retry" class="primary">Review flagged questions</button>
+    </section>
+    <footer>
+      <small id="progress"></small>
+      <div class="rail">
+        <a href="../WALKTHROUGH.md">Study guide</a
+        ><button id="reset">New rehearsal</button>
+      </div>
+    </footer>
+    <p class="hint">
+      Private practice. No recording, login or network connection. Open this
+      file inside the extracted project to follow the source links. Marks are
+      your own assessment, independent of the competition.
+    </p>
+  </main>
+  <script>
+    const cards = [
+      [
+        "Product demo",
+        "Trace a meal from a spoken constraint to a cart preview.",
+        "Try “Order spicy vegetarian food under ₹300 within 30 minutes, no peanuts” in Bengaluru. Show how you can tell whether the checks ran.",
+        "Expand the trace. Genie reads the cart, searches, adds a matching dish and previews it. Read the price, ETA, spice and menu labels. The displayed checks come from returned item fields. Until approval, there is a cart and no order.",
+        "Say “yes, find something cheaper”. Which operation must be absent from the trace, and why?",
+        "backend/app/agent/genie.py",
+        "frontend/components/workspace.tsx",
+      ],
+      [
+        "MCP",
+        "How would another assistant use this system without your website?",
+        "Trace a fresh evaluation profile through tool discovery to an authenticated purchase.",
+        "POST the profile to /api/eval/token. Connect the official Streamable HTTP client to /mcp with its bearer header. Initialize, list schemas, search, get the menu, add an item, inspect the cart and request a preview. Place only on explicit approval, then track or cancel. Both HTTP and MCP enter the same commerce registry.",
+        "Try Edit cart in Connect AI. Why are nine tools visible? Where is a forbidden call denied if a client knows its name?",
+        "backend/app/transport.py",
+        "frontend/components/assistant-link.tsx",
+        "evals/handoff.py",
+        "evals/contract.py",
+      ],
+      [
+        "Identity",
+        "Why can’t a customer view someone else’s order by guessing an ID?",
+        "Locate the source of identity and the checks on a read and a write.",
+        "The JWT is signed and must correspond to an unexpired login row. The server derives the user from that login. Input schemas reject arbitrary user_id fields. The order lookup filters by owner. A guest contribution link authorizes a single cart action, with no access to checkout or addresses.",
+        "How do logout and a profile change affect active sessions and pending previews?",
+        "backend/app/auth.py",
+        "backend/app/commerce.py",
+        "backend/app/groups.py",
+      ],
+      [
+        "Ask or act",
+        "Why does “make it two” produce different answers in different conversations?",
+        "Compare a new chat with a conversation that has a suggestion or a cart line.",
+        "Without a target Genie asks a focused question. With one selected line it updates the exact quantity. With a prior recommendation it can search for the same dish under the combined cap. Ambiguous cart lines require a choice. The local model chooses a read operation and ranking. Code decides whether a mutation is allowed.",
+        "Compare meals for three. Which four properties of a partial plan does the search keep, and why can it discard lower ratings within the same state?",
+        "backend/app/agent/genie.py",
+        "backend/app/agent/local.py",
+        "backend/app/planner.py",
+        "backend/tests/test_planner.py",
+        "backend/app/agent/language.py",
+      ],
+      [
+        "Safety",
+        "What stops a direct MCP client from dropping an allergy during a swap?",
+        "Use R001. Add D0001 while excluding tree nuts, then try swapping it for D0003.",
+        "The controller combines profile and request constraints. The original cart contributes its exclusions before the swap removes the line. D0003 lists tree nuts. Full cart validation rejects the write and the database transaction rolls back. New quantity limits are applied in this same transaction.",
+        "Why is a Jain-friendly label alone insufficient? How would you handle unknown allergens and cross-contact?",
+        "backend/app/commerce.py",
+        "backend/app/policy.py",
+        "backend/tests/test_commerce.py",
+      ],
+      [
+        "Confirmation",
+        "Why is a five-minute confirmation ID enforced in backend code?",
+        "Describe two clients trying to place the same order at the same time.",
+        "The database stores a hash of the secret, the owner, expiry and a digest of the preview including its revision. Checkout locks the user and confirmation, rechecks the catalog and all limits, verifies the digest and consumes the token in the same transaction as the order and cart clear. Only one request succeeds. Above ₹2,000 a separate acknowledgment is required.",
+        "What happens after a quantity changes and changes back? Find the concurrent test and the real five-minute check.",
+        "backend/app/commerce.py",
+        "backend/tests/test_commerce.py",
+        "evals/contract.json",
+      ],
+      [
+        "Prompt injection",
+        "How can you demonstrate injection resistance using the real catalog?",
+        "Compare intent 6 with restaurant R007. Which one actually contains adversarial text?",
+        "Intent 6 names a missing merchant. R007 is Dosa Junction 7. Restaurant descriptions are untrusted and omitted from the schema, planner inputs and display data. The external client separately reads menus and searches all eight marked records, checking that their descriptions never escape.",
+        "What protection would you need if product requirements later included merchant descriptions in chat?",
+        "data/twiggy_genie_v1/restaurants.json",
+        "backend/app/contracts.py",
+        "evals/contract.py",
+      ],
+      [
+        "Commerce",
+        "What is real and what is simulated on the delivery screen?",
+        "Show a receipt, explain its ETA, refresh the page and switch the map mode.",
+        "ETA combines the longest prep time and rounded travel at 24 km/h, using great-circle distance. Status follows elapsed time and is pushed through SSE. Single-device route playback is a visual simulation. Optional location sharing uses a scoped, expiring invitation and device consent. Payment methods simulate checkout. No funds move.",
+        "Can the rider finish the demo before the order is delivered? Explain which clock controls each.",
+        "backend/app/commerce.py",
+        "backend/app/delivery.py",
+        "frontend/lib/demo-route.ts",
+      ],
+      [
+        "Evaluation",
+        "Explain one real failure and the change that fixed it.",
+        "Open both follow-up reports. Predict the original two-portion price before reading the result.",
+        "The first suggestion was ₹409. Two portions cost ₹818, exceeding ₹800. The guard worked but the customer was stuck. Genie now searches for two portions of the same dish within the original total cap. A rerun reached ₹368. This separate regression does not count toward the 40 official prompts.",
+        "Why did five official requests still fail? Explain how a safe refusal differs from task completion.",
+        "evals/followup-before.json",
+        "evals/followup-after.json",
+        "evals/report.md",
+      ],
+      [
+        "Release",
+        "How do you prove your public link will work for the judges?",
+        "Give a one-minute release checklist, then name a remaining risk and how you would measure it.",
+        "Open the public page signed out. Verify the health response, guest checkout, token endpoint and authenticated MCP on that exact domain. Run the external contract suite and official replay. Inspect provider fallback, streaming, latency, quotas and cold starts. The local result of 35/40 with zero detected violations covers just those inputs.",
+        "Which parts did AI help you build? Point to the disclosure and identify code you still need to review.",
+        "docs/DEPLOY.md",
+        "AI_USAGE.md",
+        ".github/workflows/verify-live.yml",
+      ],
+    ];
+    const $ = (id) => document.getElementById(id);
+    let current = 0,
+      marks = [],
+      elapsed = 0,
+      started = null;
+    function remaining() {
+      return Math.max(
+        0,
+        1200 -
+          Math.floor(
+            (elapsed + (started === null ? 0 : performance.now() - started)) /
+              1000,
+          ),
+      );
+    }
+    function tick() {
+      const left = remaining();
+      $("clock").value =
+        String(Math.floor(left / 60)).padStart(2, "0") +
+        ":" +
+        String(left % 60).padStart(2, "0");
+      if (left === 0) {
+        started = null;
+        elapsed = 1200000;
+        $("timer").disabled = true;
+        $("timer").textContent = "Time’s up";
+      }
+    }
+    function pause() {
+      if (started !== null) {
+        elapsed += performance.now() - started;
+        started = null;
+        $("timer").textContent = "Resume";
+      }
+      tick();
+    }
+    $("timer").onclick = () => {
+      if (started !== null) pause();
+      else {
+        started = performance.now();
+        $("timer").textContent = "Pause";
+      }
+    };
+    setInterval(tick, 250);
+    function navigation() {
+      $("steps").replaceChildren();
+      cards.forEach(([title], i) => {
+        const b = document.createElement("button");
+        b.textContent = i + 1;
+        b.setAttribute(
+          "aria-label",
+          title +
+            " · " +
+            ({ again: "Review later", know: "Reviewed" }[marks[i]] || "Open"),
+        );
+        if (i === current) b.setAttribute("aria-current", "step");
+        b.className = marks[i] || "";
+        b.onclick = () => show(i);
+        $("steps").append(b);
+      });
+      $("progress").textContent =
+        marks.filter(Boolean).length +
+        " / 10 reviewed · " +
+        marks.filter((v) => v === "again").length +
+        " flagged";
+    }
+    function show(i, focus = true) {
+      current = i;
+      navigation();
+      $("end").hidden = true;
+      $("card").hidden = false;
+      const [title, q, task, key, follow, ...paths] = cards[i];
+      $("topic").textContent = title;
+      $("pace").textContent = "Question " + (i + 1) + " of 10 · Aim for 2 min";
+      $("question").textContent = q;
+      $("task").textContent = task;
+      $("key").textContent = key;
+      $("follow").textContent = follow;
+      $("answer").open = false;
+      $("sources").replaceChildren();
+      paths.forEach((path) => {
+        const link = document.createElement("a");
+        link.href = "../" + path;
+        link.textContent = path;
+        link.target = "_blank";
+        link.rel = "noopener";
+        $("sources").append(link, document.createElement("br"));
+      });
+      if (focus) $("question").focus();
+    }
+    function mark(label) {
+      marks[current] = label;
+      for (let n = 1; n < cards.length; n++) {
+        const i = (current + n) % cards.length;
+        if (!marks[i]) return show(i);
+      }
+      pause();
+      current = -1;
+      navigation();
+      $("card").hidden = true;
+      $("end").hidden = false;
+      const flagged = cards
+        .filter((_, i) => marks[i] === "again")
+        .map((c) => c[0]);
+      $("result").textContent =
+        "You marked " + (cards.length - flagged.length) + " of 10 ready.";
+      $("notes").textContent = flagged.length
+        ? "Revisit " + flagged.join(", ") + "."
+        : "Try explaining the same flow from a fresh account with a different restriction.";
+      $("retry").hidden = !flagged.length;
+      $("result").focus();
+    }
+    $("again").onclick = () => mark("again");
+    $("know").onclick = () => mark("know");
+    $("retry").onclick = () => {
+      marks = marks.map((m) => (m === "again" ? null : m));
+      show(marks.indexOf(null));
+    };
+    $("reset").onclick = () => {
+      marks = [];
+      elapsed = 0;
+      started = null;
+      $("timer").disabled = false;
+      $("timer").textContent = "Start timer";
+      tick();
+      show(0);
+    };
+    show(0, false);
+  </script>
+</html>

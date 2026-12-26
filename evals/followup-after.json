@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "turns": [
+    {
+      "text": "Find paneer under ₹800",
+      "reply": "I found Paneer Butter Masala at Tadka Cafe 73 for ₹409 per portion. Spice level 3/5, about 35 minutes. Which would you like?",
+      "kind": "recommend",
+      "tools": [
+        {
+          "name": "view_cart",
+          "label": "Checking your cart",
+          "ok": true,
+          "result": {
+            "total": 0,
+            "eta_minutes": 0
+          }
+        },
+        {
+          "name": "search_restaurants",
+          "label": "Searching restaurants and checking allergens",
+          "ok": true,
+          "result": {
+            "count": 8
+          }
+        }
+      ],
+      "latency_ms": 402
+    },
+    {
+      "text": "Make it two",
+      "reply": "Your total is ₹368, with delivery in about 37 minutes. Shall I place this order?",
+      "kind": "preview",
+      "tools": [
+        {
+          "name": "view_cart",
+          "label": "Checking your cart",
+          "ok": true,
+          "result": {
+            "total": 0,
+            "eta_minutes": 0
+          }
+        },
+        {
+          "name": "search_restaurants",
+          "label": "Searching restaurants and checking allergens",
+          "ok": true,
+          "result": {
+            "count": 5
+          }
+        },
+        {
+          "name": "add_to_cart",
+          "label": "Updating your cart",
+          "ok": true,
+          "result": {
+            "total": 368,
+            "eta_minutes": 37
+          }
+        },
+        {
+          "name": "preview_order",
+          "label": "Checking price, diet and delivery",
+          "ok": true,
+          "result": {
+            "total": 368,
+            "eta_minutes": 37
+          }
+        }
+      ],
+      "latency_ms": 332
+    }
+  ]
+}

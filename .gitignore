@@ -1,0 +1,17 @@
+.env*
+!.env.example
+.netlify/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.db*
+node_modules/
+.next/
+*.tsbuildinfo
+playwright-report/
+test-results/
+data/official.zip
+*.log
+.local/
