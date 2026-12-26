@@ -27,7 +27,7 @@ test("meal comparison refines an untouched cart and previews a chosen plan", asy
   await expect(page.getByText("Your cart is empty")).toBeVisible();
   await latest.locator(".meal-split summary").first().click();
   await expect(latest.getByText(/Suggested shares/).first()).toBeVisible();
-  await page.screenshot({ path: "../docs/meal-comparison.png" });
+  await page.screenshot({ path: "../docs/screenshots/meal-comparison.png" });
   await page.reload();
   await expect(latest.locator(".meal-option")).toHaveCount(3);
   for (const width of [320, 390, 768, 1051, 1280, 1440]) {

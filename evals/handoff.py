@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+import os
 
 import httpx
 from contract import ClientSession, account, call, require, streamable_http_client
@@ -100,7 +101,9 @@ async def demonstrate(base, approve):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", default="http://127.0.0.1:3000")
+    parser.add_argument(
+        "--base", default=f"http://127.0.0.1:{os.environ.get('WEB_PORT', '3000')}"
+    )
     parser.add_argument(
         "--approve-demo",
         action="store_true",

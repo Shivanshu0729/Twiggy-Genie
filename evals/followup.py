@@ -1,6 +1,7 @@
 """A separate regression scenario. The official 40-intent denominator never changes."""
 
 import json
+import os
 import sys
 
 import httpx
@@ -8,7 +9,8 @@ from run import prompt
 
 
 def check():
-    with httpx.Client(base_url="http://127.0.0.1:8100", timeout=30) as http:
+    api_port = os.environ.get("API_PORT", "8100")
+    with httpx.Client(base_url=f"http://127.0.0.1:{api_port}", timeout=30) as http:
         token = http.post(
             "/api/eval/token", json={"diet": "veg", "city": "Bengaluru"}
         ).json()["token"]

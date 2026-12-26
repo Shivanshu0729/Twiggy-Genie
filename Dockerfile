@@ -2,6 +2,8 @@
 FROM node:24-bookworm-slim AS web
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+ARG API_PORT=8100
+ENV API_PORT=$API_PORT
 COPY frontend/package*.json ./
 RUN npm ci --no-fund --no-audit
 COPY frontend/ ./

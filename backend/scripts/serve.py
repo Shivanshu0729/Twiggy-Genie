@@ -8,10 +8,11 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-web_port = int(os.environ.get("PORT", "3000"))
-if not 1 <= web_port <= 65535 or web_port == 8100:
+web_port = int(os.environ.get("PORT", os.environ.get("WEB_PORT", "3000")))
+api_port = int(os.environ.get("API_PORT", "8100"))
+if not 1 <= web_port <= 65535 or not 1 <= api_port <= 65535 or web_port == api_port:
     raise ValueError(
-        "PORT must be a valid port distinct from the internal API port 8100"
+        "PORT and API_PORT must be valid, distinct ports"
     )
 commands = [
     (
@@ -23,7 +24,7 @@ commands = [
             "--host",
             "127.0.0.1",
             "--port",
-            "8100",
+            str(api_port),
         ],
         "backend",
     ),

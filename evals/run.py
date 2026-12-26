@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import statistics
 import time
 from pathlib import Path
@@ -163,7 +164,9 @@ def evaluate(http, case):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--base", default="http://127.0.0.1:8100")
+    parser.add_argument(
+        "--base", default=f"http://127.0.0.1:{os.environ.get('API_PORT', '8100')}"
+    )
     parser.add_argument("--out", default="report")
     args = parser.parse_args()
     rows = []

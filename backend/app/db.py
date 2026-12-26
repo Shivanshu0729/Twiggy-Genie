@@ -17,13 +17,16 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(min_length=32)
     app_env: Literal["development", "production"] = "development"
     web_origin: str = "http://localhost:3000"
-    mcp_url: str = "http://127.0.0.1:8100/mcp"
+    api_port: int = Field(default=8100, ge=1, le=65535)
+    mcp_url: str = ""
     llm_provider: Literal["gemini", "groq", "openrouter", "offline", "local"] = "offline"
     llm_api_key: str = ""
     llm_model: str = ""
 
 
 config = Settings()
+if not config.mcp_url:
+    config.mcp_url = f"http://127.0.0.1:{config.api_port}/mcp"
 if config.app_env == "production" and not config.web_origin.startswith("https://"):
     raise ValueError("Set WEB_ORIGIN to the HTTPS frontend origin")
 if config.llm_provider == "local" and not (

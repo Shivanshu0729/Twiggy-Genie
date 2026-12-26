@@ -11,7 +11,7 @@ flowchart LR
   API --> Auth[JWT and sessions]
   API --> Chat[Conversation controller]
   Chat --> Agent[Genie]
-  Agent -->|read-only function planning| Model[Qwen, Gemini or OpenRouter]
+  Agent -->|read-only function planning| Model[Qwen, Gemini, Groq or OpenRouter]
   Agent --> Client[Official Python MCP client]
   Client -->|Bearer over HTTP| MCP[Streamable HTTP /mcp]
   External[External MCP client] --> MCP
@@ -113,17 +113,54 @@ erDiagram
   }
 ```
 
-See `backend/app/db.py` for all columns. Times are Unix seconds. Each cart maps official dish IDs to quantities and request restrictions. An order stores an immutable snapshot so catalog changes cannot rewrite a receipt. JSON keeps the single-restaurant aggregate small and makes row-level locking straightforward. This sacrifices database-level foreign keys on line items and makes item analytics harder. Every write resolves dish IDs from the catalog. Three Alembic migrations create the base schema, group invitations and rider signals with order destinations.
+See `backend/app/db.py` for all columns. Times are Unix seconds. Each cart maps official dish IDs to quantities and request restrictions. An order stores an immutable snapshot so catalog changes cannot rewrite a receipt. JSON keeps the single-restaurant aggregate small and makes row-level locking straightforward. This sacrifices database-level foreign keys on line items and makes item analytics harder. Every write resolves dish IDs from the catalog. Four Alembic revisions create the catalog/account schema, scoped MCP sessions, delivery destinations and rider signals, and group invitations.
 
 ## Identity and isolation
 
 Registration hashes passwords with Argon2id. The JWT has audience, subject, expiration and a random session ID. Every authenticated operation checks the signature and the corresponding unexpired PostgreSQL session. Logout deletes that session. Website clients normally use an HttpOnly SameSite=Lax cookie with Secure enabled in production. Only requests originating from the explicitly configured HTTPS Cloud preview receive a Secure, HttpOnly, SameSite=None, Partitioned cookie for embedded browsing. The Cloud frontend build restricts embedding to trusted ChatGPT origins with CSP frame-ancestors. Other builds keep X-Frame-Options SAMEORIGIN. The separate evaluation endpoint creates a new user and two-hour bearer credential. The MCP route requires the Authorization header, including for discovery. It binds the verified token to the current request using a context variable. A tool rechecks it inside its database transaction and derives the owner there. Pydantic rejects extra fields such as user_id or a supplied checkout price.
+
+```mermaid
+sequenceDiagram
+  actor B as Browser
+  participant A as FastAPI
+  participant D as PostgreSQL
+  B->>A: POST /api/login (email and password)
+  A->>D: Load account and active session
+  A->>A: Verify Argon2id hash
+  A->>D: Create revocable session
+  A-->>B: Set HttpOnly session cookie
+  B->>A: Authenticated request with cookie
+  A->>D: Verify JWT and session row
+  A-->>B: Owner-scoped response
+  B->>A: POST /api/logout
+  A->>D: Delete active session
+  A-->>B: Clear cookie
+```
 
 Orders, confirmation lookups and chats always include the authenticated owner. Group ordering and GPS sharing use separate scoped capabilities. The link keeps a 256-bit random secret in the fragment. The server stores its digest, restaurant, host, cart revision and expiry. A guest may see the restaurant menu and add one portion with both profiles checked. The host never shares checkout, address, order or cart read permissions. The link expires in ten minutes, after any cart edit, on replacement or revocation, or on a successful contribution. Only one invitation can be active per host. A guest menu can include items incompatible with the host. The contribution endpoint rejects them without revealing which private restriction applied.
 
 ### Connecting an external assistant
 
 A browser or ordinary bearer session can create, inspect and revoke a link with POST, GET and DELETE on /api/assistant. A link is a separate session with a 15-minute expiry, a distinct JWT audience and a server-side scope. Creating a link locks the owner row and revokes existing links. The ordinary profile, chat, REST commerce and account routes reject the assistant audience. Each MCP request validates its bearer. Discovery filters tool names and the transaction checks permissions again. Hiding tools is only a convenience. The enforcement occurs in execute even when the caller knows a forbidden name. The browser tests a connection via the official TypeScript client. The external Python demo verifies that a linked cart appears under the same owner in Genie.
+
+```mermaid
+sequenceDiagram
+  actor C as MCP client
+  participant R as Streamable HTTP /mcp
+  participant S as Official MCP SDK
+  participant X as Commerce registry
+  participant D as PostgreSQL
+  C->>R: Request with Authorization: Bearer token
+  R->>D: Verify JWT, audience, expiry and session
+  R->>S: Bind verified request capability
+  C->>S: tools/list
+  S-->>C: Typed schemas allowed by scope
+  C->>S: tools/call(name, arguments)
+  S->>X: Validate input schema and scope
+  X->>D: Lock owner for writes; run policy and operation
+  D-->>X: Commit or rollback result
+  X-->>C: Structured MCP result or typed error
+```
 
 ### Automatic delivery demonstration
 
@@ -139,6 +176,26 @@ The sharing page requests a fresh fix about every six seconds in the foreground.
 
 Leaflet overlays the pickup, optional drop-off and fresh rider marker on OpenFreeMap data in the OpenMapTiles schema, based on OpenStreetMap. The customer browser requests public vector tiles for the visible map area. The map provider can infer the viewed region from tile requests. Tokens and exact coordinates are excluded from tile URLs. The frontend decodes and draws the streets locally. A map outage leaves the markers and distance usable.
 
+```mermaid
+sequenceDiagram
+  actor O as Order owner
+  actor R as Consenting rider device
+  participant A as FastAPI
+  participant D as PostgreSQL
+  participant B as Owner browser
+  O->>A: Create order-specific invitation
+  A->>D: Store token hash, scope and expiry
+  A-->>O: Return one-use link capability
+  R->>A: Exchange link for write-only token
+  A->>D: Rotate capability and pair to order
+  R->>A: POST latest location
+  A->>D: Check scope and expiry; store latest point
+  B->>A: Authenticated order event stream
+  A-->>B: Owner-only order and route events
+  O->>A: Revoke, cancel or complete order
+  A->>D: Delete or expire rider signal
+```
+
 ## Agent and purchase flow
 
 1. The chat controller locks the owner's conversation briefly and claims a version. A 90-second busy marker prevents concurrent turns. Messages are retained up to 60 per chat. No database transaction remains open across model calls.
@@ -146,6 +203,25 @@ Leaflet overlays the pickup, optional drop-off and fresh rider marker on OpenFre
 3. The agent requests search results through MCP. It either offers matching dishes, explains a missing match or edits a selection. A quantity change that exceeds a requested limit on a suggested dish triggers another search for the same dish and quantity. Replacement of a different restaurant's cart requires permission. Tool events carry only labels and small result fields.
 4. The controller saves the response and state. A pending capability is encrypted using Fernet under a key derived from the server secret. It is excluded from chat messages. The server emits progressive text fragments and a final structured result. These are streamed server-rendered replies based on tool results. They do not expose the model's internal reasoning.
 5. A full-message match is required for approval. Payment choices and high-value prompts preserve a pending approval. Other turns invalidate it unless a fresh preview is produced. An ordinary yes on an expensive preview requests an additional acknowledgment. A direct MCP client invokes place_order to approve.
+
+```mermaid
+flowchart TD
+  U[User turn] --> P[Deterministic constraint extraction]
+  P --> L{Hosted or local model enabled?}
+  L -->|Yes| M[Propose a read tool and typed filters]
+  L -->|No| R[Use parsed filters]
+  M --> V[Validate and merge with hard constraints]
+  R --> V
+  V --> A{Exact pending approval?}
+  A -->|No| C{Enough information?}
+  C -->|No| Q[Ask one clarification]
+  C -->|Yes| T[Call authenticated MCP read or cart tool]
+  A -->|Yes| O[Call place_order with stored confirmation]
+  T --> G[Server rechecks policy and catalog]
+  G --> D{Checkout requested?}
+  D -->|No| S[Explain structured tool result]
+  D -->|Yes| H[Issue preview and request explicit approval]
+```
 
 ```mermaid
 sequenceDiagram
@@ -172,6 +248,25 @@ sequenceDiagram
 
 Every quantity change includes explicit restrictions in the same transaction as the write. The cart retains the union of excluded allergens, the most restrictive diet and the minimum explicit spending and ETA limits. Removing a line or swapping the only dish cannot discard these restrictions. A stricter checkout preview also increments the revision. A new cart starts after clearing or an explicitly authorized replacement. The saved profile still applies. A failed validation rolls back the complete edit, including the revision.
 
+```mermaid
+sequenceDiagram
+  actor U as Customer
+  participant A as API or MCP operation
+  participant D as PostgreSQL
+  U->>A: Add, swap, remove or change quantity
+  A->>D: Begin transaction and lock owner row
+  A->>D: Read current catalog and stored cart restrictions
+  A->>A: Validate diet, allergens, budget, ETA and consent
+  alt Validation succeeds
+    A->>D: Save cart and increment revision
+    D-->>A: Commit
+  else Validation fails
+    A->>D: Roll back every write
+    D-->>A: Cart and revision unchanged
+  end
+  A-->>U: Return structured cart or actionable error
+```
+
 The cart digest covers a canonical serialization of the itemized summary including the revision. Even changing a quantity and changing it back invalidates an old preview. Profile edits increment the same revision. A five-minute confirmation cannot be replayed. On placement the operation locks current catalog rows for reading, repeats eligibility and pricing, checks the digest, and commits consumption and order creation atomically. Other requests for this owner wait on the same row. A lost response can be recovered using list_orders.
 
 ## Comparing complete meals
@@ -191,6 +286,18 @@ The plan ID fingerprints the owner, cart revision, normalized request and result
 - Server-controlled integer INR prices determine totals. Request budget is a hard cap. An ordinary default can be exceeded only through explicit override flags. The extra high-value flag is required above ₹2,000 even after a default override. Cash on delivery is the default. Test UPI or card requires explicit approval after a preview. The payment choice and optional test reference are committed in the same transaction as the order and cart reset. A failed approval leaves the quote and cart available until expiry or revision. Receipt status follows the order, including void or simulated refund on cancellation. No payment is collected.
 - Restaurant descriptions, including eight adversarial records, stay out of response schemas. Model proposals are limited to read operations. React renders plain strings. SQLAlchemy builds parameterized statements. Rate limits are per observed source IP and process. Trusted proxy configuration is important when many customers share one proxy.
 
+```mermaid
+flowchart LR
+  Profile[Profile and request limits] --> Guard[Normalize and enforce diet and allergens]
+  Catalog[Current dish and restaurant rows] --> Guard
+  Guard --> Availability[Open snapshot and quantity]
+  Availability --> Budget[Server price and total budget]
+  Budget --> Revision[Cart revision and quote digest]
+  Revision --> Confirmation[Owner, expiry and single use]
+  Confirmation --> Ack[High-value acknowledgment]
+  Ack --> Result[Commit order or reject]
+```
+
 ## ETA and lifecycle
 
 Travel is the ceiling of the Haversine distance in kilometres multiplied by 60/24, with a minimum two minutes. Earth radius is 6,371 km. The destination is the saved latitude and longitude, otherwise the corresponding city centre in policy.py. An address string is saved but not geocoded. Missing restaurant coordinates use 30 minutes of travel. Prep is the maximum prep time across lines, assuming parallel cooking, plus travel. Catalog is_open is authoritative for this snapshot. Hours are displayed as reference.
@@ -208,3 +315,14 @@ Cancellation is available only while placed or accepted. A persisted cancellatio
 ## Release trade-offs
 
 This design prioritizes a small reproducible competition dataset. It loads up to 500 candidate dishes per city. A larger catalog merits indexed spatial queries and pagination in SQL. Account history returns the latest 50 orders and preferences consider 100 recent non-cancelled purchases. Clearing preferences changes the cutoff without deleting receipts. For higher concurrency use shared rate limiting, a bounded inference queue, and an event broker in place of per-stream polls. The optional CPU model currently serializes inference. Expired sessions, abandoned guest users and historical chats need a retention job before sustained public traffic. Configure TLS, restricted network access, backups, alerting and key rotation at the deployment provider.
+
+```mermaid
+flowchart LR
+  Browser[Customer browser] --> Netlify[Netlify Next.js frontend]
+  Netlify -->|HTTPS API_ORIGIN rewrite| API[FastAPI service]
+  MCPClient[External MCP client] -->|HTTPS bearer /mcp| API
+  API -->|TLS DATABASE_URL| PG[(Managed PostgreSQL)]
+  API -->|Optional server-only key| LLM[Groq, Gemini or OpenRouter]
+```
+
+The alternative root Docker image serves Next.js and FastAPI from one public origin with an external PostgreSQL database. Compose maps local frontend, API and database host ports using `WEB_PORT`, `API_PORT`, and `DB_PORT`. Netlify hosts only the frontend; API and database credentials remain on backend services. No public deployment is verified yet.

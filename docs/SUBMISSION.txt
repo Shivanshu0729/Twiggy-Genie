@@ -1,3 +1,0 @@
-Twiggy Genie helps a group compare the cheapest, fastest and top-rated meals within one budget, then approve a single order in chat or over MCP.
-Next.js, FastAPI and PostgreSQL share 15 typed tools. A linked assistant can build a cart while the owner keeps checkout control.
-Local replay completed 35/40 tasks with zero detected constraint violations. Next I’d measure whether customers accept alternatives when inventory runs out.

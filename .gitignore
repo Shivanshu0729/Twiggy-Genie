@@ -1,7 +1,9 @@
 .env*
 !.env.example
 .netlify/
+.vercel/
 .venv/
+venv/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -12,6 +14,9 @@ node_modules/
 *.tsbuildinfo
 playwright-report/
 test-results/
+coverage/
 data/official.zip
 *.log
 .local/
+*.gguf
+.DS_Store

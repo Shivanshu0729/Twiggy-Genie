@@ -8,9 +8,23 @@ import time
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 
-from app.db import ROOT
+from app.db import ROOT, config
+from app.main import app
 from app.transport import client
+
+
+def test_request_origin_matches_configured_web_origin():
+    http = TestClient(app)
+    assert (
+        http.post("/missing", headers={"Origin": config.web_origin}).status_code
+        == 404
+    )
+    assert (
+        http.post("/missing", headers={"Origin": "https://untrusted.example"}).status_code
+        == 403
+    )
 
 
 @pytest.fixture(scope="session")

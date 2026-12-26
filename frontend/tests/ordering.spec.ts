@@ -18,7 +18,7 @@ test("account, preferences, discovery, cart, checkout and sign-in", async ({
   page,
 }) => {
   await open(page);
-  await page.screenshot({ path: "../docs/home.png" });
+  await page.screenshot({ path: "../docs/screenshots/home.png" });
   const email = "guest" + Date.now() + "@example.org";
   await page.getByText("Sign in or register").click();
   await page.getByText("New here?", { exact: false }).click();
@@ -41,7 +41,7 @@ test("account, preferences, discovery, cart, checkout and sign-in", async ({
   await page.locator(".row").click();
   await expect(page.locator(".menu-row").first()).toBeVisible();
   await expect(page.getByText(/Chettinad Chicken/)).toHaveCount(0);
-  await page.screenshot({ path: "../docs/menu.png" });
+  await page.screenshot({ path: "../docs/screenshots/menu.png" });
   await page.locator(".menu-row .add").first().click();
   await page.getByLabel("Increase").click();
   await expect(page.locator(".stepper")).toContainText("2");
@@ -58,7 +58,7 @@ test("account, preferences, discovery, cart, checkout and sign-in", async ({
     .first()
     .waitFor({ state: "visible", timeout: 2000 })
     .catch(() => {});
-  await page.screenshot({ path: "../docs/tracking.png" });
+  await page.screenshot({ path: "../docs/screenshots/tracking.png" });
   await page.getByText("Cancel order").click();
   await expect(page.locator(".track h3")).toContainText("cancelled");
   await page.getByText("Preferences", { exact: true }).click();
@@ -94,7 +94,7 @@ test("chat clarification, follow-up, reload, explicit approval and tracking", as
   await expect(
     page.getByRole("button", { name: "Yes, place the order" }),
   ).toBeInViewport();
-  await page.screenshot({ path: "../docs/chat.png" });
+  await page.screenshot({ path: "../docs/screenshots/chat.png" });
   await page.getByRole("button", { name: "Yes, place the order" }).click();
   await expect(page.locator(".timeline")).toBeVisible();
   await expect(page.getByText("Your cart is empty")).toBeVisible();
@@ -105,7 +105,7 @@ test("chat clarification, follow-up, reload, explicit approval and tracking", as
 test("mobile drawers and page widths", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);
-  await page.screenshot({ path: "../docs/mobile.png" });
+  await page.screenshot({ path: "../docs/screenshots/mobile.png" });
   await page.locator(".food-card .add").first().click();
   await expect(page.getByRole("dialog").locator(".stepper")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -163,7 +163,7 @@ test("UPI checkout, live rider movement, stop, reload and refund", async ({
   await page.locator(".food-card .add").first().click();
   await page.getByText("Review order", { exact: true }).click();
   await page.getByRole("radio", { name: /UPI/ }).check();
-  await page.screenshot({ path: "../docs/payment.png" });
+  await page.screenshot({ path: "../docs/screenshots/payment.png" });
   await page.getByRole("button", { name: /Continue with UPI/ }).click();
   await expect(page.locator(".approval")).toContainText(
     "No money will be charged",
@@ -211,7 +211,7 @@ test("UPI checkout, live rider movement, stop, reload and refund", async ({
     await expect(page.getByTestId("gps-fix")).toContainText(
       /7\d\d m to delivery pin/,
     );
-    await page.screenshot({ path: "../docs/live-gps.png" });
+    await page.screenshot({ path: "../docs/screenshots/live-gps.png" });
     await phone.getByText("Stop sharing").click();
     await expect(page.getByText("Demo rider", { exact: true })).toBeVisible({
       timeout: 8000,

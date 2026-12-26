@@ -55,14 +55,7 @@ async def protect(request: Request, call_next):
     path = request.url.path
     if request.method not in ("GET", "OPTIONS", "HEAD"):
         origin = request.headers.get("origin")
-        if (
-            origin
-            and origin != config.web_origin
-            and not (
-                config.app_env == "development"
-                and origin in ("http://localhost:3000", "http://127.0.0.1:3000")
-            )
-        ):
+        if origin and origin != config.web_origin:
             return JSONResponse({"message": "Origin not allowed."}, 403)
         if int(request.headers.get("content-length", "0")) > 65536:
             return JSONResponse({"message": "Request too large."}, 413)

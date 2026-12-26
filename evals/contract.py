@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+import os
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -409,7 +410,9 @@ async def run(base, expiry, report):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", default="http://127.0.0.1:3000")
+    parser.add_argument(
+        "--base", default=f"http://127.0.0.1:{os.environ.get('WEB_PORT', '3000')}"
+    )
     parser.add_argument("--out", help="Optional JSON report path")
     parser.add_argument(
         "--expiry",

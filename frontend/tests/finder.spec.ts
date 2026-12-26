@@ -15,7 +15,7 @@ test("compare dishes from three kitchens and choose one without changing the car
   await expect(rows.first()).toContainText("Masala Dosa");
   await rows.first().locator(".save-dish").click();
   await expect(finder.locator(".compare-footer")).toContainText("1 of 3");
-  await page.screenshot({ path: "../docs/dish-search.png" });
+  await page.screenshot({ path: "../docs/screenshots/dish-search.png" });
   await page.keyboard.press("Escape");
   await page
     .getByRole("button", { name: "Shortlist Paneer Butter Masala" })
@@ -31,7 +31,7 @@ test("compare dishes from three kitchens and choose one without changing the car
     "dairy, gluten",
   );
   await expect(page.locator(".basket .count")).toHaveText("0");
-  await page.screenshot({ path: "../docs/shortlist.png" });
+  await page.screenshot({ path: "../docs/screenshots/shortlist.png" });
   for (const [width, height] of [
     [390, 844],
     [320, 680],

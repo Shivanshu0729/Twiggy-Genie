@@ -16,6 +16,8 @@ jobs:
         options: --health-cmd="pg_isready -U twiggy" --health-interval=5s --health-timeout=5s --health-retries=10
     env:
       DATABASE_URL: postgresql+psycopg://twiggy:local_test@localhost:5439/twiggy
+      API_PORT: "8100"
+      WEB_PORT: "3000"
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
@@ -47,13 +49,13 @@ jobs:
           npm run lint
           npm run build
           npm run check
-          (cd ../backend && exec uvicorn app.main:app --port 8100) &
-          npm run start -- --port 3000 &
-          curl --retry 15 --retry-connrefused --retry-all-errors --retry-delay 2 -fsS http://localhost:3000/health
-          python ../evals/contract.py --base http://localhost:3000 --out ../evals/ci-contract.json
-          python ../evals/handoff.py --base http://localhost:3000 --approve-demo
+          (cd ../backend && exec uvicorn app.main:app --port "$API_PORT") &
+          npm run start -- --port "$WEB_PORT" &
+          curl --retry 15 --retry-connrefused --retry-all-errors --retry-delay 2 -fsS "http://localhost:$WEB_PORT/health"
+          python ../evals/contract.py --base "http://localhost:$WEB_PORT" --out ../evals/ci-contract.json
+          python ../evals/handoff.py --base "http://localhost:$WEB_PORT" --approve-demo
           npm test
-          python ../evals/run.py --base http://localhost:3000 --out ci
+          python ../evals/run.py --base "http://localhost:$WEB_PORT" --out ci
           python -c 'import json; r=json.load(open("../evals/ci.json")); assert len(r["results"])==40 and not r["metrics"]["violating_intents"] and all(x["kind"]!="transport error" for x in r["results"])'
       - uses: actions/upload-artifact@v4
         if: always()

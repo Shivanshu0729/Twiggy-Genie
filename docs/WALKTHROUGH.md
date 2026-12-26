@@ -1,8 +1,6 @@
 # A 20-minute Twiggy Genie walkthrough
 
-Open [the offline rehearsal](docs/REHEARSAL.html) in a browser from the extracted project. Start the timer, speak before revealing an answer and mark anything you want to revisit. The ten prompts take about two minutes each. Use the source links to find the actual checks. Review the AI usage log before making any statement about authorship.
-
-Use a fresh account for each rehearsal. Keep the app, MCP Inspector, and the source tree open. Learn the checks below by tracing them in the code. The important part is explaining what actually happens when an input changes.
+Use this guide to trace the implementation in the source. For any demonstration, use a disposable account and be precise about which checks and integrations were verified. Review `AI_USAGE.md` before making claims about authorship or model use.
 
 ## Minutes 0–3 · Demonstrate the customer flow
 
@@ -60,7 +58,7 @@ Follow the budget example in the debugger. The browser sends a prompt to /api/ch
 
 **How does it decide to ask or act?** An unambiguous suggestion request starts a search. A quantity change needs an existing line or recommendation. “Make it two” with neither produces one focused question. If the requested quantity makes a suggested dish unaffordable, Genie searches for the same dish within the combined cap. If no match exists, it does not make the budget or diet less strict.
 
-**Which key runs the chatbot?** The measured native run used no API key. Open backend/app/agent/local.py, point to llama.cpp and the constrained schema, then compare /health with the provider in evals/report.json. Explain that a hosted deployment needs its own server-side credentials for Gemini or OpenRouter. Offline mode has no model. A Docker release needs either a hosted provider or a separately provisioned local model runtime to demonstrate actual inference.
+**Which key runs the chatbot?** The measured native run used no API key. Open backend/app/agent/local.py, point to llama.cpp and the constrained schema, then compare /health with the provider in evals/report.json. Hosted Groq, Gemini and OpenRouter modes require server-side credentials. Offline mode uses deterministic parsing, not a hosted model. The standard Docker image does not include Qwen weights.
 
 **How do two assistants cooperate?** Open Connect AI and select Edit cart. Test connection and show nine permitted tools. The TypeScript client really calls tools/list and view_cart. The Python demo uses an independent evaluation account. Run `python evals/handoff.py` with the virtual environment active. A fresh external client adds the fastest option, is denied preview and loses access before Genie reads the same cart. In auth.py, trace the separate token audience. In commerce.execute, show how a client calling a hidden operation directly is still denied. Revoke the demonstration link.
 
